@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The project follows
 [semantic versioning](https://semver.org/); while it is below 1.0, minor versions may contain
 breaking changes.
 
+## Unreleased
+
+### Added
+- An animated demo of a Claude Code session with the skill (`docs/assets/agy-bridge-demo.svg`) at
+  the top of the README.
+- README section on ponytail, the default team skill, with credits and an acknowledgements entry.
+
 ## 0.8.0 — 2026-11-30
 
 ### Changed
