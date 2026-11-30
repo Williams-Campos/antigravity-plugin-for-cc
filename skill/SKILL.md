@@ -24,7 +24,7 @@ Once per project: `agy-task init`, fill `.agy/config.toml` (`verify`, `link`, `s
 
 ## Team skills
 
-Run `agy-task doctor` at the start of the work: every `team skill <name>` line is a skill the whole team follows (set with `skills` in `~/.agy-bridge/config.toml`, or per project in `.agy/config.toml`). Before you write code, a brief or a validation, load each one with the Skill tool and follow it in everything you do: your own code, the split, the briefs (keep the `Decisions` and `Agreements` consistent with it) and the review of agy's work. agy receives the same text automatically at the start of every session, so you do not need to paste it into briefs; judge agy's result against it as you would your own.
+Run `agy-task doctor` at the start of the work: every `team skill <name>` line is a skill the whole team follows (`ponytail` is on by default) (set with `skills` in `~/.agy-bridge/config.toml`, or per project in `.agy/config.toml`). Before you write code, a brief or a validation, load each one with the Skill tool (or read the file `doctor` shows, if it is not installed for you) and follow it in everything you do: your own code, the split, the briefs (keep the `Decisions` and `Agreements` consistent with it) and the review of agy's work. agy receives the same text automatically at the start of every session, so you do not need to paste it into briefs; judge agy's result against it as you would your own.
 
 ## Writing the brief
 
@@ -49,6 +49,8 @@ The brief is everything agy knows about your intent. Write it as you would for a
 | `agy-task reply <ID> "..."` | you → agy | Continue an explore, review, grill or answers session: answer objections, ask follow-ups. agy keeps only the objections that still stand. |
 | report `recommendations` | agy → you | Risks, follow-up work or better approaches agy noticed. Decide on each: adopt, turn into a task, or drop. |
 
+**Max power** (`--max` on `run`, `fix`, `recommend`, `grill`, `reply`): the turn runs on Carbon instead of Neon. Reserve it for the hardest work: a delicate algorithm, a cross-cutting refactor, a design question with real trade-offs, a grill of an important architecture. It costs more time and quota, so do not use it by default, and say so to the user when you do.
+
 When to grill yourself: before committing to an architecture, before a risky refactor, when a decision rests on an assumption you have not verified, or whenever the user asks for an external opinion. Answer every objection: refute it with `reply`, or change your plan.
 
 ## What to do with each state
@@ -71,7 +73,7 @@ When to grill yourself: before committing to an architecture, before a risky ref
 
 ## Patterns that pay off
 
-- **Explore before specifying** (20–60 s with Hydrogen): paths and lines to write a precise brief without reading everything yourself.
+- **Explore before specifying** (usually under a minute): paths and lines to write a precise brief without reading everything yourself.
 - **Parallel tasks** with separate `allowed` areas (overlapping areas are blocked unless `--allow-overlap`).
 - **Cross-review**: a `review` with `target = "<ID>"` uses a different model than the implementer.
 - **Grill your plan** before splitting big work: a few minutes of external challenge are cheaper than a wrong split.

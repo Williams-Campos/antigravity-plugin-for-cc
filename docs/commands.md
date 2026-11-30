@@ -30,7 +30,7 @@ agy-task baseline
 |---|---|
 | `new <id> [--role …] --title "…" [--target …]` | Create a brief from the template (`--target` for reviews) |
 | `check <id>` | Validate a brief without running it |
-| `run <id> [--restart] [--allow-overlap]` | Run the task and apply the gates. `--restart` discards a previous attempt; `--allow-overlap` permits an agreed area that overlaps another running task |
+| `run <id> [--max] [--restart] [--allow-overlap]` | Run the task and apply the gates. `--max` uses the max-power model (Carbon); `--restart` discards a previous attempt; `--allow-overlap` permits an agreed area that overlaps another running task |
 | `recheck <id>` | Run the gates again on agy's last delivery, without calling agy: after fixing a configuration or executor problem, or correcting the worktree by hand. If the delivery still does not pass, the task fails and agy gets the correction through `fix` |
 
 ```bash
@@ -51,6 +51,9 @@ agy-task run T-001
 
 Every report also carries `recommendations`: risks, follow-up work or better approaches agy noticed
 on its own.
+
+`fix`, `recommend`, `grill` and `reply` also accept `--max`, which runs that command's agy turns on
+the max-power model (`model_max`, Carbon by default).
 
 ### `fix` and `recommend`
 

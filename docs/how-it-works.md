@@ -34,13 +34,21 @@ the bundled skill drives the workflow.
 | Role | What agy does | Where it runs | Default model |
 |---|---|---|---|
 | `implement` | Writes code, and its tests, according to the brief | Its own worktree | `gemini-4-neon-high` |
-| `explore` | Answers a question about the code, citing path and line | The project, read-only | `gemini-4-hydrogen-high` |
-| `review` | Reviews a task's diff, or the project's uncommitted changes | The task's worktree or the project, read-only | `gemini-4-hydrogen-high` |
+| `explore` | Answers a question about the code, citing path and line | The project, read-only | `gemini-4-neon-high` |
+| `review` | Reviews a task's diff, or the project's uncommitted changes | The task's worktree or the project, read-only | `gemini-4-neon-high` |
 | `grill` | Challenges Claude's plan, changes or claim | The project, read-only | `gemini-4-neon-high` |
 
-The reviewer defaults to a different model than the implementer, so a review is a second opinion
-rather than the same model grading itself. When a model's quota runs out, the turn continues on
-`gemini-4-argon-high`, which has a separate quota (see [Configuration](configuration.md#choosing-models)).
+Every role runs on Neon by default. Two switches change that (see
+[Choosing models](configuration.md#choosing-models)):
+
+- **Max power** (`--max`): the turn runs on `gemini-4-carbon-high`, for the hardest tasks and deep
+  reasoning.
+- **Quota fallback**: when a model's quota runs out, the turn continues on `gemini-4-argon-high`,
+  which has a separate quota.
+
+When agy writes code it also follows the bundled [ponytail](../team-skills/ponytail/SKILL.md) skill
+by default: the smallest complete change, no unrequested abstractions (see
+[Team skills](configuration.md#team-skills)).
 
 ## Life of a task
 
