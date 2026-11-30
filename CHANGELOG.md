@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The project follows
 [semantic versioning](https://semver.org/); while it is below 1.0, minor versions may contain
 breaking changes.
 
+## 0.8.0 — 2026-11-30
+
+### Changed
+- **Neon for every role.** `model_explore` and `model_review` now default to `gemini-4-neon-high`
+  (previously Hydrogen), like implement and grill.
+- **ponytail is on by default.** `skills` defaults to `["ponytail"]`, so agy follows it in every
+  session: the smallest complete change, no unrequested abstractions. `skills = []` turns it off.
+
+### Added
+- **Max power** (`--max` on `run`, `fix`, `recommend`, `grill` and `reply`): every agy turn of that
+  command runs on `model_max`, `gemini-4-carbon-high` by default, for the hardest tasks and deep
+  reasoning. The quota fallback to Argon still applies.
+- `team-skills/`: team skills bundled with the plugin, starting with an unmodified copy of
+  [ponytail](https://github.com/DietrichGebert/ponytail) (MIT). A skill name resolves to
+  `~/.claude/skills/<name>/SKILL.md` when it exists, and to the bundled copy otherwise.
+
 ## 0.7.0 — 2026-11-20
 
 ### Changed

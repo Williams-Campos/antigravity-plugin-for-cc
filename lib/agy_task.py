@@ -39,7 +39,7 @@ try:
 except ImportError:  # Python < 3.11
     sys.exit("agy-task: requires Python 3.11 or newer (tomllib).")
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 BRIDGE = Path(os.path.realpath(__file__)).parent.parent
 AGY = os.environ.get("AGY_BIN", "agy")
@@ -67,10 +67,11 @@ OPAQUE_NAMES = {".gitkeep", ".DS_Store"}
 DEFAULTS = {
     "mode": "collaborative",
     "model_implement": "gemini-4-neon-high",
-    "model_explore": "gemini-4-hydrogen-high",
-    "model_review": "gemini-4-hydrogen-high",
+    "model_explore": "gemini-4-neon-high",
+    "model_review": "gemini-4-neon-high",
     "model_grill": "gemini-4-neon-high",
     "model_fallback": "gemini-4-argon-high",  # separate quota: takes over the turn when the model's quota runs out
+    "model_max": "gemini-4-carbon-high",  # max power (--max): the hardest tasks and deep reasoning
     "verify": [],
     "link": [],
     "setup": [],
@@ -81,7 +82,7 @@ DEFAULTS = {
     "timeout_min": 30,
     "verify_timeout_min": 15,
     "worktree_root": "",
-    "skills": [],
+    "skills": ["ponytail"],
 }
 LIST_KEYS = ("allowed", "forbidden", "protected", "verify", "search", "seed")
 PATH_KEYS = ("allowed", "forbidden", "protected", "seed")
@@ -349,10 +350,12 @@ def load_config(repo=None):
 
 
 def skill_path(entry):
-    """A skill by name (~/.claude/skills/<name>/SKILL.md, the copy Claude loads) or by file path."""
+    """A skill by file path, or by name: the copy Claude loads (~/.claude/skills/<name>/SKILL.md),
+    else the one bundled in team-skills/."""
     if "/" in entry or entry.endswith(".md"):
         return Path(entry).expanduser()
-    return Path.home() / ".claude" / "skills" / entry / "SKILL.md"
+    own = Path.home() / ".claude" / "skills" / entry / "SKILL.md"
+    return own if own.is_file() else BRIDGE / "team-skills" / entry / "SKILL.md"
 
 
 def skills_block(cfg):
@@ -657,9 +660,14 @@ def call_agy(cwd, prompt, model, perms, schema, timeout_s, out_base, conversatio
             "detail": f"rc={rc} status={env.get('status')}: {detail}"}
 
 
+MAX_POWER = False  # set by --max: every agy turn of this command runs on `model_max`
+
+
 def call_turn(cfg, t, st, cwd, message, perms, schema, out_base, conversation):
-    """One agy turn with the task's model. If its quota is exhausted, the same turn is retried on
-    `model_fallback`, in the same conversation, and the session stays on that model."""
+    """One agy turn with the task's model (or `model_max` under --max). If its quota is exhausted, the
+    same turn is retried on `model_fallback`, in the same conversation, and the session stays there."""
+    if MAX_POWER and not st.get("fallback"):
+        t["model"] = st["model"] = cfg["model_max"]
     result = call_agy(cwd, message, t["model"], perms, schema, t["timeout_min"] * 60, out_base, conversation)
     fallback = cfg["model_fallback"]
     if result["kind"] == "quota" and fallback and fallback != t["model"]:
@@ -1907,12 +1915,15 @@ def main():
     p.add_argument("--target", default="", help="for review: id of the task to review, or 'working'")
     add("check", cmd_check, "validate a brief without running it")
     p = add("run", cmd_run, "run the task with agy and apply the gates")
+    p.add_argument("--max", action="store_true", help="max power: use model_max (Carbon) for the hardest work")
     p.add_argument("--restart", action="store_true", help="discard previous work and start from scratch")
     p.add_argument("--allow-overlap", action="store_true", help="allow scope overlapping another running task")
     p = add("fix", cmd_fix, "send an instruction to agy about an implement task and run the gates again")
+    p.add_argument("--max", action="store_true", help="max power: use model_max (Carbon) for the hardest work")
     p.add_argument("message")
     add("recheck", cmd_recheck, "run the gates again on agy's last delivery, without calling agy")
     p = add("recommend", cmd_recommend, "send a non-binding suggestion; agy adopts it or explains why not")
+    p.add_argument("--max", action="store_true", help="max power: use model_max (Carbon) for the hardest work")
     p.add_argument("message")
     p = add("grill", cmd_grill, "interrogate: agy challenges your material, or you question agy about a task",
             with_id=False)
@@ -1924,7 +1935,9 @@ def main():
     source.add_argument("--text", default="", help="a claim or decision for agy to challenge")
     p.add_argument("--focus", default="", help="what agy should concentrate on")
     p.add_argument("--name", default="", help="run id (default: G-001, G-002…)")
+    p.add_argument("--max", action="store_true", help="max power: use model_max (Carbon) for the hardest work")
     p = add("reply", cmd_reply, "continue an explore, review or grill conversation")
+    p.add_argument("--max", action="store_true", help="max power: use model_max (Carbon) for the hardest work")
     p.add_argument("message")
     add("result", cmd_result, "show a task's result")
     p = add("diff", cmd_diff, "show the diff of an implement task")
@@ -1941,6 +1954,8 @@ def main():
     p = add("doctor", cmd_doctor, "check the installation", with_id=False)
     p.add_argument("--probe", action="store_true", help="probe strict-mode containment live (uses quota)")
     args = ap.parse_args()
+    global MAX_POWER
+    MAX_POWER = getattr(args, "max", False)
     try:
         args.fn(args)
     except ExecutorError as e:

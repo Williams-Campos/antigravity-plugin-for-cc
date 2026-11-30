@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/Williams-Campos/antigravity-plugin-for-cc/actions/workflows/ci.yml"><img src="https://github.com/Williams-Campos/antigravity-plugin-for-cc/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/version-0.7.0--beta-blue" alt="version">
+  <img src="https://img.shields.io/badge/version-0.8.0--beta-blue" alt="version">
   <img src="https://img.shields.io/badge/python-3.11%2B-blue" alt="python">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="license: MIT"></a>
 </p>
@@ -41,8 +41,11 @@ external reviewer that challenges Claude's own plan.
 - **Atomic integration.** `accept` stages the whole change or none of it, and never commits.
 - **Two-way review.** `grill` lets a second model, without Claude's context, challenge Claude's
   plans and changes.
-- **Shared skills.** Team skills such as a coding style reach both agents, so Claude and agy
-  write code by the same rules.
+- **Disciplined code by default.** agy follows the bundled
+  [ponytail](team-skills/ponytail/SKILL.md) skill: the smallest complete change, no unrequested
+  abstractions. Add your own team skills and both agents follow them.
+- **Right model for the job.** Gemini Neon for everyday work, Carbon on demand (`--max`) for the
+  hardest problems, and an automatic switch to Argon when a quota runs out.
 - **Zero dependencies.** A single Python file and a shell launcher.
 
 ## How it works

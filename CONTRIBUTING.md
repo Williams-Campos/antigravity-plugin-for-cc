@@ -12,6 +12,7 @@ rules/                 the instructions agy receives, per mode and role
   strict/
 templates/             blank briefs and the project configuration
 skill/SKILL.md         the Claude Code skill
+team-skills/           team skills bundled for agy and Claude (ponytail, MIT)
 examples/              complete example briefs, one per role
 docs/                  user documentation
 tests/                 the test suite and a fake agy

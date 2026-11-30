@@ -569,6 +569,22 @@ class ModelFallback(Base):
         self.assertIn("FAILED (quota)", self.cli("run", "T1", code=10))
         self.assertEqual(len(self.calls()), 2)
 
+    def test_max_power_runs_on_carbon_and_still_falls_back(self):
+        self.task("T1")
+        self.plan({"write": {"src/calc.py": GOOD}, "so": DONE})
+        self.cli("run", "T1", "--max")
+        self.assertEqual(self.model_of(self.calls()[0]), "gemini-4-carbon-high")
+        self.assertEqual(self.state("T1")["model"], "gemini-4-carbon-high")
+        self.plan(self.QUOTA, {"so": report(verdict="sound", objections=[])})
+        self.cli("grill", "--text", "add is pure", "--max")
+        self.assertEqual([self.model_of(c) for c in self.calls()], ["gemini-4-carbon-high", "gemini-4-argon-high"])
+
+    def test_every_role_defaults_to_neon(self):
+        self.plan({"so": report(verdict="sound", objections=[])})
+        self.cli("grill", "--text", "add is pure")
+        self.assertEqual(self.model_of(self.calls()[0]), "gemini-4-neon-high")
+
+
     def test_fallback_can_be_turned_off(self):
         self.config(f"verify = ['''{VERIFY}''']\nmodel_fallback = ''")
         self.task("T1")
@@ -614,6 +630,14 @@ class TeamSkills(Base):
         self.config(f"verify = ['''{VERIFY}''']\nskills = []")
         self.delivered("T2")
         self.assertNotIn("## Team skills", self.calls()[0]["argv"][-1])
+
+    def test_ponytail_is_bundled_and_on_by_default(self):
+        self.env["HOME"] = str(self.tmp / "empty-home")  # no ~/.claude/skills: the bundled copy is used
+        self.assertIn("team-skills/ponytail/SKILL.md", self.cli("doctor"))
+        self.delivered()
+        prompt = self.calls()[0]["argv"][-1]
+        self.assertIn("### Skill: ponytail", prompt)
+        self.assertIn("The best code is the code never written.", prompt)
 
     def test_missing_skill_stops_before_agy(self):
         self.user_config("skills = ['nope.md']")
@@ -854,7 +878,7 @@ class ReadOnlyRoles(Base):
         self.assertEqual(call["cwd"], str(self.repo))
         self.assertIn("--dangerously-skip-permissions", call["argv"])
         self.assertIn("Useful starting points", call["argv"][-1])
-        self.assertIn("gemini-4-hydrogen-high", call["argv"])
+        self.assertIn("gemini-4-neon-high", call["argv"])
         self.assertEqual(self.state("E1")["state"], "done")
 
     def test_explore_edit_is_flagged(self):
