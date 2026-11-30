@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/agy-bridge-demo.svg" width="820" alt="A Claude Code session: /agy-bridge loads the skill with the ponytail team skill, Claude splits a task, briefs agy, agy implements it on Gemini Neon in its own worktree, verification passes and Claude accepts the change, staged and not committed.">
+  <img src="docs/assets/agy-bridge-demo.svg" width="820" alt="A Claude Code session: agy-task init and baseline prepare the project, /agy-bridge loads the skill with ponytail, and Claude is asked to continue with the pending work. It finds three items, keeps the ambiguous one and delegates two to agy, which implements them on Gemini Neon in parallel worktrees while Claude fixes its own. Verification passes and Claude accepts both changes, staged and not committed.">
 </p>
 <p align="center"><sub>A session in Claude Code with the skill. Reload the page to replay it.</sub></p>
 
