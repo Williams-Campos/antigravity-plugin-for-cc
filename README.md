@@ -10,7 +10,13 @@
   <img src="https://img.shields.io/badge/version-0.8.0--beta-blue" alt="version">
   <img src="https://img.shields.io/badge/python-3.11%2B-blue" alt="python">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="license: MIT"></a>
+  <a href="#coding-discipline-ponytail"><img src="https://img.shields.io/badge/coding_style-ponytail-D97757" alt="coding style: ponytail"></a>
 </p>
+
+<p align="center">
+  <img src="docs/assets/agy-bridge-demo.svg" width="820" alt="A Claude Code session: /agy-bridge loads the skill with the ponytail team skill, Claude splits a task, briefs agy, agy implements it on Gemini Neon in its own worktree, verification passes and Claude accepts the change, staged and not committed.">
+</p>
+<p align="center"><sub>A session in Claude Code with the skill. Reload the page to replay it.</sub></p>
 
 ---
 
@@ -41,9 +47,9 @@ external reviewer that challenges Claude's own plan.
 - **Atomic integration.** `accept` stages the whole change or none of it, and never commits.
 - **Two-way review.** `grill` lets a second model, without Claude's context, challenge Claude's
   plans and changes.
-- **Disciplined code by default.** agy follows the bundled
-  [ponytail](team-skills/ponytail/SKILL.md) skill: the smallest complete change, no unrequested
-  abstractions. Add your own team skills and both agents follow them.
+- **Disciplined code by default.** agy writes code by
+  [**ponytail**](#coding-discipline-ponytail), bundled and on out of the box: the smallest complete
+  change, no unrequested abstractions. Add your own team skills and both agents follow them.
 - **Right model for the job.** Gemini Neon for everyday work, Carbon on demand (`--max`) for the
   hardest problems, and an automatic switch to Argon when a quota runs out.
 - **Zero dependencies.** A single Python file and a shell launcher.
@@ -127,6 +133,27 @@ agy-task accept T-001
 
 Every report from agy also carries its own `recommendations`.
 
+## Coding discipline: ponytail
+
+agy-bridge ships with [**ponytail**](https://github.com/DietrichGebert/ponytail) by
+[Dietrich Gebert](https://github.com/DietrichGebert), a "lazy senior developer" skill, as its
+default team skill. Every agy session receives it, and the bundled Claude skill tells Claude to
+follow it too, so both agents write code by the same rules:
+
+- **Does it need to exist?** Features, options and flexibility nobody asked for are skipped and
+  named, not built.
+- **Reuse before writing.** What the codebase, the standard library or an installed dependency
+  already offers comes first; no new dependency for a few lines.
+- **The smallest complete change.** No speculative abstraction, wrapper or configuration, but
+  every caller, test and fixture the change touches is finished.
+- **Never cut the essentials.** Validation at trust boundaries, error handling that prevents data
+  loss, security and accessibility always stay.
+
+The copy in [`team-skills/ponytail/`](team-skills/ponytail/) is unmodified and keeps its
+[MIT license](team-skills/ponytail/LICENSE). A copy you install yourself in
+`~/.claude/skills/ponytail/` takes precedence; `skills = []` in `.agy/config.toml` turns it off
+for a project. See [Team skills](docs/configuration.md#team-skills).
+
 ## Documentation
 
 | Guide | Contents |
@@ -156,6 +183,12 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[MIT](LICENSE). This is an independent project, not affiliated with or endorsed by Google or
-Anthropic. "Antigravity", "Gemini", "Claude" and "Claude Code" are trademarks of their respective
-owners. Use of agy and Claude is governed by each service's terms.
+[MIT](LICENSE). This is an independent project, not affiliated with or endorsed by Google,
+Anthropic or the authors of ponytail. "Antigravity", "Gemini", "Claude" and "Claude Code" are
+trademarks of their respective owners. Use of agy and Claude is governed by each service's terms.
+
+### Acknowledgements
+
+- [ponytail](https://github.com/DietrichGebert/ponytail) by Dietrich Gebert, bundled unmodified in
+  [`team-skills/ponytail/`](team-skills/ponytail/) under the
+  [MIT license](team-skills/ponytail/LICENSE).
